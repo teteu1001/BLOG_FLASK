@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Post Completo -->
+        <article class="card">
+            <div class="card-header bg-primary text-white">
+                <h1 class="mb-0">{{ post.title }}</h1>
+            </div>
+            <div class="card-body">
+                <!-- Metadados do post -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="text-muted">
+                        <i class="fas fa-user me-2"></i>
+                        <strong>{{ post.author }}</strong>
+                        <span class="mx-2">•</span>
+                        <i class="fas fa-calendar me-2"></i>
+                        {{ post.date_created.strftime('%d de %B de %Y às %H:%M') }}
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" 
+                                data-bs-toggle="dropdown">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('edit_post', post_id=post.id) }}">
+                                <i class="fas fa-edit me-2"></i>Editar Post</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" 
+                                      onsubmit="return confirm('Tem certeza que deseja deletar este post?')">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="fas fa-trash me-2"></i>Deletar Post
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Conteúdo do post -->
+                <div class="post-content">
+                    {% set content_html = post.content
+                        | replace('**', '<strong>')
+                        | replace('**', '</strong>')
+                        | replace('*', '<em>')
+                        | replace('*', '</em>')
+                        | replace('`', '<code>')
+                        | replace('`', '</code>')
+                        | replace('\n', '<br>') %}
+                    
+                    {{ content_html | safe }}
+                </div>
+                
+                <!-- Estatísticas do post -->
+                <div class="mt-4 pt-4 border-top">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h5 class="text-primary">{{ post.content | length }}</h5>
+                            <small class="text-muted">Caracteres</small>
+                        </div>
+                        <div class="col-4">
+                            <h5 class="text-success">{{ post.content.split() | length }}</h5>
+                            <small class="text-muted">Palavras</small>
+                        </div>
+                        <div class="col-4">
+                            <h5 class="text-info">{{ (post.content | length / 5) | round(1) }}</h5>
+                            <small class="text-muted">Minutos de leitura</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botões de ação -->
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar para Posts
+                    </a>
+                    <div>
+                        <button class="btn btn-outline-primary me-2" onclick="sharePost()">
+                            <i class="fas fa-share-alt me-2"></i>Compartilhar
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="printPost()">
+                            <i class="fas fa-print me-2"></i>Imprimir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Posts Relacionados (simulação) -->
+        <div class="card mt-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-random me-2"></i>Posts Relacionados</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Em um blog real, aqui apareceriam posts relacionados baseados em tags ou conteúdo similar.</p>
+                <div class="d-grid">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-list me-2"></i>Ver Todos os Posts
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Informações do Autor -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-user-circle me-2"></i>Sobre o Autor</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-user-circle fa-4x text-primary"></i>
+                </div>
+                <h5>{{ post.author }}</h5>
+                <p class="text-muted">Autor deste post</p>
+                <div class="d-grid">
+                    <button class="btn btn-outline-primary">
+                        <i class="fas fa-envelope me-2"></i>Contatar
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Informações do Post -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Informações</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                        <strong>Criado em:</strong><br>
+                        {{ post.date_created.strftime('%d/%m/%Y %H:%M') }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-clock me-2 text-success"></i>
+                        <strong>Última atualização:</strong><br>
+                        {{ post.date_created.strftime('%d/%m/%Y %H:%M') }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-text-width me-2 text-info"></i>
+                        <strong>Tamanho:</strong><br>
+                        {{ post.content | length }} caracteres
+                    </li>
+                    <li>
+                        <i class="fas fa-book-open me-2 text-warning"></i>
+                        <strong>Tempo de leitura:</strong><br>
+                        {{ (post.content | length / 5) | round(1) }} minutos
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Ações Rápidas -->
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Ações Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('edit_post', post_id=post.id) }}" class="btn btn-primary">
+                        <i class="fas fa-edit me-2"></i>Editar Post
+                    </a>
+                    <button class="btn btn-outline-secondary" onclick="copyLink()">
+                        <i class="fas fa-link me-2"></i>Copiar Link
+                    </button>
+                    <button class="btn btn-outline-info" onclick="scrollToTop()">
+                        <i class="fas fa-arrow-up me-2"></i>Topo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function sharePost() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ post.title }}',
+            text: 'Confira este post!',
+            url: window.location.href
+        });
+    } else {
+        // Fallback para navegadores que não suportam Web Share API
+        copyLink();
+        alert('Link copiado! Cole para compartilhar.');
+    }
+}
+
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(function() {
+        // Mostrar feedback visual
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check me-2"></i>Copiado!';
+        btn.classList.add('btn-success');
+        btn.classList.remove('btn-outline-secondary');
+        
+        setTimeout(function() {
+            btn.innerHTML = originalText;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-outline-secondary');
+        }, 2000);
+    });
+}
+
+function printPost() {
+    window.print();
+}
+
+function scrollToTop() {
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+{% endblock %}

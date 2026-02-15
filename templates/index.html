@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Cabeçalho da página -->
+        <div class="jumbotron bg-light p-4 rounded mb-4">
+            <h1 class="display-4">
+                <i class="fas fa-newspaper me-3 text-primary"></i>Bem-vindo ao Blog!
+            </h1>
+            <p class="lead">Compartilhe suas ideias e conhecidos com nossa comunidade.</p>
+            <hr class="my-4">
+            <a class="btn btn-primary btn-lg" href="{{ url_for('new_post') }}" role="button">
+                <i class="fas fa-plus-circle me-2"></i>Criar Novo Post
+            </a>
+        </div>
+
+        <!-- Lista de posts -->
+        {% if posts.items %}
+            {% for post in posts.items %}
+            <article class="card mb-4 post-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h2 class="card-title h4">
+                            <a href="{{ url_for('post', post_id=post.id) }}" class="text-decoration-none text-dark">
+                                {{ post.title }}
+                            </a>
+                        </h2>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
+                                    data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{{ url_for('edit_post', post_id=post.id) }}">
+                                    <i class="fas fa-edit me-2"></i>Editar</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" 
+                                          onsubmit="return confirm('Tem certeza que deseja deletar este post?')">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fas fa-trash me-2"></i>Deletar
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <p class="card-text text-muted mb-2">
+                        <i class="fas fa-user me-1"></i> {{ post.author }} 
+                        <span class="mx-2">•</span>
+                        <i class="fas fa-calendar me-1"></i> {{ post.date_created.strftime('%d/%m/%Y %H:%M') }}
+                    </p>
+                    
+                    <p class="card-text">
+                        {{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}
+                    </p>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('post', post_id=post.id) }}" class="btn btn-outline-primary">
+                            <i class="fas fa-book-open me-2"></i>Ler Mais
+                        </a>
+                        <small class="text-muted">
+                            <i class="fas fa-comments me-1"></i> 
+                            {{ post.content|length }} caracteres
+                        </small>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+
+            <!-- Paginação -->
+            {% if posts.pages > 1 %}
+            <nav aria-label="Navegação de posts">
+                <ul class="pagination justify-content-center">
+                    {% if posts.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('index', page=posts.prev_num, search=search) }}">
+                                <i class="fas fa-chevron-left"></i> Anterior
+                            </a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for page_num in posts.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != posts.page %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('index', page=page_num, search=search) }}">
+                                        {{ page_num }}
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if posts.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('index', page=posts.next_num, search=search) }}">
+                                Próximo <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h3 class="text-muted">Nenhum post encontrado</h3>
+                <p class="text-muted">
+                    {% if search %}
+                        Não encontramos resultados para "{{ search }}".
+                    {% else %}
+                        Nenhum post publicado ainda. Seja o primeiro a criar!
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('new_post') }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle me-2"></i>Criar Primeiro Post
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Sobre o Blog</h5>
+            </div>
+            <div class="card-body">
+                <p>Este é um blog desenvolvido com Flask, SQLAlchemy e Bootstrap. 
+                   Você pode criar, editar, deletar e buscar posts.</p>
+                <div class="d-grid">
+                    <a href="{{ url_for('about') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-right me-2"></i>Saiba Mais
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Estatísticas</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary">{{ posts.total }}</h4>
+                        <small class="text-muted">Total Posts</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">{{ posts.page }}/{{ posts.pages }}</h4>
+                        <small class="text-muted">Página</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-rocket me-2"></i>Ações Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('new_post') }}" class="btn btn-success">
+                        <i class="fas fa-plus me-2"></i>Novo Post
+                    </a>
+                    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" 
+                            class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-up me-2"></i>Topo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

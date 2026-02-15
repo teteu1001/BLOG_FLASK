@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-{% if title == 'Novo Post' %}plus-circle{% else %}edit{% endif %} me-2"></i>
+                    {{ title }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Campo Título -->
+                    <div class="mb-3">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+                        {% if form.title.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.title.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Mínimo 2 e máximo 200 caracteres
+                        </div>
+                    </div>
+                    
+                    <!-- Campo Autor -->
+                    <div class="mb-3">
+                        {{ form.author.label(class="form-label") }}
+                        {{ form.author(class="form-control" + (" is-invalid" if form.author.errors else "")) }}
+                        {% if form.author.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.author.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Mínimo 2 e máximo 100 caracteres
+                        </div>
+                    </div>
+                    
+                    <!-- Campo Conteúdo -->
+                    <div class="mb-3">
+                        {{ form.content.label(class="form-label") }}
+                        {{ form.content(class="form-control" + (" is-invalid" if form.content.errors else ""), rows="10") }}
+                        {% if form.content.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.content.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Mínimo 10 caracteres. Use Markdown para formatação.
+                        </div>
+                    </div>
+                    
+                    <!-- Preview do conteúdo -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-eye me-2"></i>Preview
+                        </label>
+                        <div class="border rounded p-3 bg-light" id="content-preview">
+                            <p class="text-muted">Comece a digitar para ver o preview...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Botões -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Cancelar
+                        </a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dicas de Markdown -->
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Dicas de Markdown</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Formatação Básica</h6>
+                        <ul class="list-unstyled">
+                            <li><code>**texto**</code> → <strong>texto</strong></li>
+                            <li><code>*texto*</code> → <em>texto</em></li>
+                            <li><code># Título</code> → Título H1</li>
+                            <li><code>## Título</code> → Título H2</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Listas e Links</h6>
+                        <ul class="list-unstyled">
+                            <li><code>- Item</code> → Lista</li>
+                            <li><code>[texto](url)</code> → Link</li>
+                            <li><code>`código`</code> → <code>código</code></li>
+                            <li><code>![alt](url)</code> → Imagem</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const contentTextarea = document.getElementById('content');
+    const previewDiv = document.getElementById('content-preview');
+    
+    if (contentTextarea && previewDiv) {
+        contentTextarea.addEventListener('input', function() {
+            const content = this.value;
+            
+            if (content.trim() === '') {
+                previewDiv.innerHTML = '<p class="text-muted">Comece a digitar para ver o preview...</p>';
+            } else {
+                // Conversão básica de Markdown para HTML
+                let html = content
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/`(.*?)`/g, '<code>$1</code>')
+                    .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+                    .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+                    .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+                    .replace(/^- (.*$)/gim, '<li>$1</li>')
+                    .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+                    .replace(/\n/g, '<br>');
+                
+                previewDiv.innerHTML = html;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
