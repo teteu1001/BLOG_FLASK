@@ -214,23 +214,4 @@ CMD ["python", "app.py"]
 4. Push para a branch (`git push origin feature/nova-funcionalidade`)
 5. Abra um Pull Request
 
-## 📄 Licença
 
-Este projeto está licenciado sob a MIT License.
-
-## 🆘 Suporte
-
-- 📧 Email: suporte@exemplo.com
-- 💬 Discord: [Link do servidor]
-- 🐛 Issues: [GitHub Issues]
-
-## 🙏 Agradecimentos
-
-- Flask Team pelo framework incrível
-- Bootstrap pela UI components
-- Font Awesome pelos ícones
-- Comunidade Python pelo suporte
-
----
-
-**Desenvolvido com ❤️ usando Flask**
